@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>READING and WRITING</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: auto;
+  user-select: none;
+}
+h2{text-align:center;}
+#timer{
+  text-align:center;
+  font-size:20px;
+  color:red;
+  font-weight:bold;
+  margin-bottom:15px;
+}
+.question{margin-bottom:18px;}
+button{
+  padding:12px 25px;
+  font-size:16px;
+}
+button:disabled{
+  background:#ccc;
+  cursor:not-allowed;
+}
+</style>
+</head>
+<body>
+
+<h2>READING and WRITING</h2>
+<div id="timer">Time Left: 60:00</div>
+
+<b>Name:</b>
+<input type="text" id="studentName" oninput="checkName()" required>
+<hr>
+
+<div id="exam"></div>
+
+<center>
+<button id="submitBtn" onclick="submitExam()" disabled>SUBMIT EXAM</button>
+</center>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbyKL5mv_FqL2Bi-ESIJDt1EeG1qb3yFMjUJ_dc5Vx5jMIV9mMjJr8R9DUZaX0ubCGMb/exec";
+const EXAM_TIME = 60 * 60;
+let timeLeft = EXAM_TIME;
+let submitted = false;
+
+/* ===== QUESTIONS 1–50 EXACT ===== */
+const questions = [
+{q:"What is the main purpose of critical reading?",
+ o:["To criticize the author","To memorize the text","To assess the validity of the text","To summarize the text"],a:2},
+
+{q:"Critical reading involves asking questions about the ______.",
+ o:["grammar of the text","author's claim","font style","punctuation"],a:1},
+
+{q:"Which of the following is a type of assertion?",
+ o:["Fact","Convention","Opinion","All of the above"],a:3},
+
+{q:"What is a counterclaim?",
+ o:["Supporting statement","Rebuttal to a previous claim","Opinion of the reader","Type of evidence"],a:1},
+
+{q:"Evidence refers to ______.",
+ o:["author's emotions","details supporting a claim","unrelated ideas","personal preferences"],a:1},
+
+{q:"Reasoning is defined as ______.",
+ o:["criticizing the text","giving statements for justification","rewriting the text","identifying grammar errors"],a:1},
+
+{q:"Which step in critical reading involves identifying fact, opinion, and preference?",
+ o:["Identifying assertions","Determining evidence","Formulating counterclaims","Evaluating tone"],a:0},
+
+{q:"Which statement about critical reading is TRUE?",
+ o:["It only focuses on grammar","It helps evaluate arguments","It ignores evidence","It focuses only on opinions"],a:1},
+
+{q:"Interaction with the text helps the reader ______.",
+ o:["ignore ideas","formulate judgments","avoid questions","memorize words"],a:1},
+
+{q:"Which is NOT part of critical reading?",
+ o:["Evaluating","Analyzing","Interpreting","Copying"],a:3},
+
+{q:"Which of the following best describes reasoning?",
+ o:["Giving explanations and justification","Memorizing information","Ignoring evidence","Rewriting text"],a:0},
+
+{q:"Critical readers examine the ______ of the author.",
+ o:["handwriting","arguments","spelling","font"],a:1},
+
+{q:"Determining evidence means ______.",
+ o:["rejecting claims","supporting claims with facts","forming opinions","making assumptions"],a:1},
+
+{q:"Critical reading focuses on ______.",
+ o:["criticizing authors","assessing textual validity","copying information","memorizing paragraphs"],a:1},
+
+{q:"The process of analyzing and evaluating a text is called ______.",
+ o:["proofreading","summarizing","critical reading","rewriting"],a:2},
+
+{q:"Hedges are used to make statements more ______.",
+ o:["aggressive","certain","courteous","confusing"],a:2},
+
+{q:"Which is an example of a modal hedge?",
+ o:["Could","Probably","Usually","Quickly"],a:0},
+
+{q:"Which is an example of a probability adverb?",
+ o:["Probably","Could","Usually","Often"],a:0},
+
+{q:"Which is an example of a frequency adverb?",
+ o:["Probably","Usually","Could","Might"],a:1},
+
+{q:"Which is NOT a form of hedge?",
+ o:["Modals","Probability adverbs","Frequency adverbs","Location adverbs"],a:3},
+
+{q:"Which modal expresses possibility?",
+ o:["Must","Could","Did","Was"],a:1},
+
+{q:"Why are hedges used in writing counterclaims?",
+ o:["To insult the author","To maintain a polite tone","To avoid answering","To confuse the reader"],a:1},
+
+{q:"The word 'probably' indicates ______.",
+ o:["certainty","probability","frequency","location"],a:1},
+
+{q:"The word 'usually' belongs to what type of hedge?",
+ o:["Modal","Probability adverb","Frequency adverb","Location adverb"],a:2},
+
+{q:"Hedges help writers express ideas ______.",
+ o:["politely","aggressively","rudely","emotionally"],a:0},
+
+{q:"A claim directly stated in the text is called ______.",
+ o:["implicit claim","explicit claim","hidden claim","indirect claim"],a:1},
+
+{q:"An implicit claim is ______.",
+ o:["directly stated","indirectly expressed","irrelevant","false"],a:1},
+
+{q:"Which type of claim is based on observation and facts?",
+ o:["Claim of fact","Claim of value","Claim of policy","Claim of opinion"],a:0},
+
+{q:"Which claim suggests an action or solution?",
+ o:["Claim of fact","Claim of policy","Claim of value","Claim of belief"],a:1},
+
+{q:"Which claim judges whether something is right or wrong?",
+ o:["Claim of fact","Claim of policy","Claim of value","Claim of evidence"],a:2},
+
+{q:"A claim of fact is based on ______.",
+ o:["belief","observation","opinion","emotion"],a:1},
+
+{q:"Which claim leads to action?",
+ o:["Claim of policy","Claim of fact","Claim of value","Claim of belief"],a:0},
+
+{q:"Claim of value focuses on ______.",
+ o:["judgment","observation","experiment","statistics"],a:0},
+
+{q:"Claim of policy focuses on ______.",
+ o:["solutions","beliefs","emotions","assumptions"],a:0},
+
+{q:"Claim of fact can be ______.",
+ o:["proven or disproven","imagined","fictional","emotional"],a:0},
+
+{q:"Hypertext is a ______ way of presenting information.",
+ o:["linear","non-linear","traditional","printed"],a:1},
+
+{q:"Hypertext allows readers to ______.",
+ o:["navigate information using links","read only one page","avoid reading","copy text"],a:0},
+
+{q:"A clickable text that connects to another document is called ______.",
+ o:["hyperlink","paragraph","citation","headline"],a:0},
+
+{q:"Hypermedia refers to ______.",
+ o:["text only","multimedia links","printed books","grammar"],a:1},
+
+{q:"The World Wide Web is a ______ system.",
+ o:["hypertext","linear","printed","offline"],a:0},
+
+{q:"Hypertext allows readers to ______ information easily.",
+ o:["ignore","navigate","erase","hide"],a:1},
+
+{q:"Hypertext documents are connected through ______.",
+ o:["hyperlinks","paragraphs","tables","graphs"],a:0},
+
+{q:"A URL is ______.",
+ o:["a web address","a paragraph","an image","a document"],a:0},
+
+{q:"Hypertext allows readers to ______ information from different sources.",
+ o:["connect","erase","hide","block"],a:0},
+
+{q:"Hypertext reading often involves ______.",
+ o:["clicking links","writing essays","memorizing text","copying paragraphs"],a:0},
+
+{q:"The term hypertext was coined by ______.",
+ o:["Ted Nelson","Bill Gates","Tim Berners-Lee","Steve Jobs"],a:0},
+
+{q:"Intertextuality refers to ______.",
+ o:["connection between texts","grammar rules","paragraph structure","punctuation"],a:0},
+
+{q:"Intertext may involve ______.",
+ o:["imitation","quotation","allusion","All of the above"],a:3},
+
+{q:"Intertextuality occurs when ______.",
+ o:["texts influence each other","texts are unrelated","texts are hidden","texts are deleted"],a:0},
+
+{q:"One method of intertextuality is ______.",
+ o:["retelling","imitation","quotation","All of the above"],a:3}
+
+];
+
+/* ===== SHUFFLE ===== */
+function shuffle(a){return a.sort(()=>Math.random()-0.5);}
+
+/* ===== RENDER QUESTIONS ===== */
+shuffle(questions);
+const exam=document.getElementById("exam");
+questions.forEach((q,i)=>{
+exam.innerHTML+=`
+<div class="question">
+<b>${i+1}. ${q.q}</b><br>
+${q.o.map((opt,j)=>`
+<label><input type="radio" name="q${i}" value="${j}" disabled> ${opt}</label><br>`).join("")}
+</div>`;
+});
+
+/* ===== ENABLE RADIOS AFTER NAME ===== */
+function checkName(){
+  const name = document.getElementById("studentName").value.trim();
+  const enable = name !== "";
+  
+  document.getElementById("submitBtn").disabled = !enable;
+  
+  // Enable all radio buttons
+  document.querySelectorAll('input[type="radio"]').forEach(radio=>{
+    radio.disabled = !enable;
+  });
+}
+
+/* ===== TIMER ===== */
+const timer=setInterval(()=>{
+  let m=Math.floor(timeLeft/60);
+  let s=timeLeft%60;
+  document.getElementById("timer").textContent=`Time Left: ${m}:${s.toString().padStart(2,"0")}`;
+  if(timeLeft<=0){alert("Time is up! Exam will be submitted.");submitExam();}
+  timeLeft--;
+},1000);
+
+/* ===== SECURITY ===== */
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden && !submitted){alert("Leaving the exam is not allowed.");submitExam();}
+});
+window.addEventListener("blur",()=>{
+  if(!submitted){alert("Exam window lost focus.");submitExam();}
+});
+
+/* ===== SUBMIT ===== */
+function submitExam(){
+  if(submitted) return;
+  const name=document.getElementById("studentName").value.trim();
+  if(!name){alert("Please enter your name first."); return;}
+  submitted=true;
+  clearInterval(timer);
+
+  let score=0;
+  questions.forEach((q,i)=>{
+    const sel=document.querySelector(`input[name="q${i}"]:checked`);
+    if(sel && Number(sel.value)===q.a) score++;
+  });
+
+  fetch(scriptURL,{
+    method:"POST",
+    body:JSON.stringify({
+      name:name,
+      score:score,
+      total:questions.length,
+      percentage:((score/questions.length)*100).toFixed(2)
+    })
+  }).then(()=>{
+    document.body.innerHTML="<h2>Exam Completed</h2><p>You may now close this page.</p>";
+  });
+}
+</script>
+
+</body>
+</html>
